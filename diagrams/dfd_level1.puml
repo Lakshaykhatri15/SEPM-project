@@ -1,0 +1,47 @@
+@startuml DFD_Level1
+title DFD Level 1 — TaskTrack System
+
+skinparam backgroundColor #FEFEFE
+skinparam rectangleBackgroundColor #4361EE
+skinparam rectangleFontColor #FFFFFF
+skinparam rectangleBorderColor #3A56D4
+skinparam actorBorderColor #1A1A2E
+skinparam databaseBackgroundColor #F0F0F5
+skinparam databaseBorderColor #1A1A2E
+
+actor "Student" as student
+
+rectangle "1.0\nManage\nAssignment" as manage
+rectangle "2.0\nDisplay\nAssignments" as display
+rectangle "3.0\nValidate\nInput" as validate
+
+database "D1 | Assignment\nData Store" as db
+
+' Student to Validate
+student --> validate : Assignment Data\n(title, subject, due_date,\ndescription)
+validate --> student : Validation Error\n(field, message)
+
+' Validate to Manage
+validate --> manage : Validated Assignment Data
+
+' Student to Manage (delete, status change)
+student --> manage : Delete Request\n(assignment id)
+student --> manage : Status Change Request\n(assignment id)
+
+' Manage to DB
+manage --> db : New / Updated /\nDeleted Assignment Record
+db --> manage : Assignment Record
+
+' Manage to Student
+manage --> student : Confirmation Message
+
+' Student to Display
+student --> display : Filter Request\n(status filter)
+
+' Display from DB
+db --> display : Assignment Records
+
+' Display to Student
+display --> student : Assignment List\n(with status and\noverdue indicators)
+
+@enduml

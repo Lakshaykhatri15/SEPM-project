@@ -1,0 +1,22 @@
+@startuml DFD_Level0
+title DFD Level 0 — TaskTrack Context Diagram
+
+skinparam backgroundColor #FEFEFE
+skinparam rectangleBackgroundColor #4361EE
+skinparam rectangleFontColor #FFFFFF
+skinparam rectangleBorderColor #3A56D4
+skinparam actorBorderColor #1A1A2E
+
+left to right direction
+
+actor "Student" as student
+
+rectangle "0\nTaskTrack\nSystem" as system
+
+student -right-> system : Assignment Data\n(title, subject, due_date,\ndescription, status)
+system -right-> student : Assignment List\n(assignments with status\nand overdue indicators)
+student -right-> system : Filter Request\n(status filter)
+student -right-> system : Delete Request\n(assignment id)
+system -right-> student : Confirmation /\nError Message
+
+@enduml

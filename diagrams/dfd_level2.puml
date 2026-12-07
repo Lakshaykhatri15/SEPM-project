@@ -1,0 +1,54 @@
+@startuml DFD_Level2
+title DFD Level 2 — Decomposition of Process 1.0 (Manage Assignment)
+
+skinparam backgroundColor #FEFEFE
+skinparam rectangleBackgroundColor #4361EE
+skinparam rectangleFontColor #FFFFFF
+skinparam rectangleBorderColor #3A56D4
+skinparam databaseBackgroundColor #F0F0F5
+skinparam databaseBorderColor #1A1A2E
+
+rectangle "3.0\nValidate\nInput" as validate #E8F5F3
+
+rectangle "1.1\nCreate\nAssignment" as create
+rectangle "1.2\nEdit\nAssignment" as edit
+rectangle "1.3\nDelete\nAssignment" as delete
+rectangle "1.4\nChange\nStatus" as status
+
+database "D1 | Assignment\nData Store" as db
+
+' Inputs from Validate (parent Level 1)
+validate --> create : Validated New\nAssignment Data
+validate --> edit : Validated Updated\nAssignment Data
+
+' Create
+create --> db : New Assignment Record\n(title, subject, due_date,\ndescription, status=Pending,\ncreated_at)
+db --> create : Saved Assignment Record
+create --> validate : Confirmation Message
+
+' Edit
+db --> edit : Existing Assignment Record
+edit --> db : Updated Assignment Record
+edit --> validate : Confirmation Message
+
+' Delete
+delete --> db : Delete Request\n(assignment id)
+db --> delete : Assignment Record\n(for verification)
+delete --> validate : Confirmation Message
+
+' Status
+status --> db : Status Update\n(assignment id,\nnew status)
+db --> status : Assignment Record
+status --> validate : Updated Assignment\n(with new status)
+
+note bottom of create
+  Default status = "Pending"
+  created_at = current timestamp
+end note
+
+note bottom of status
+  Toggle: Pending ↔ Completed
+  Overdue is computed, not stored
+end note
+
+@enduml

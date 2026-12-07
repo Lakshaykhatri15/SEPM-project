@@ -1,0 +1,34 @@
+<mxfile>
+  <diagram name="DFD Level 0" id="dfd-level0">
+    <mxGraphModel dx="1100" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="&lt;b&gt;DFD Level 0 — TaskTrack Context Diagram&lt;/b&gt;" style="text;html=1;align=center;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="400" height="30" as="geometry"/>
+        </mxCell>
+        <!-- Student (External Entity) -->
+        <mxCell id="student" value="&lt;b&gt;Student&lt;/b&gt;" style="shape=rectangle;rounded=0;fillColor=#FFFFFF;strokeColor=#1A1A2E;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="80" y="220" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <!-- TaskTrack System (Process) -->
+        <mxCell id="system" value="&lt;b&gt;0&lt;/b&gt;&lt;hr&gt;&lt;b&gt;TaskTrack System&lt;/b&gt;" style="ellipse;fillColor=#4361EE;fontColor=#FFFFFF;strokeColor=#3A56D4;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="190" width="200" height="120" as="geometry"/>
+        </mxCell>
+        <!-- Data Flows -->
+        <mxCell id="f1" value="Assignment Data&lt;br&gt;(title, subject, due_date,&lt;br&gt;description, status)" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="student" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="350" y="220" as="targetPoint"/><Array as="points"><mxPoint x="350" y="230"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f2" value="Assignment List&lt;br&gt;(with status &amp; overdue indicators)" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;" edge="1" source="system" target="student" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="350" y="280" as="targetPoint"/><Array as="points"><mxPoint x="350" y="270"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f3" value="Filter / Delete Request" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;dashed=1;" edge="1" source="student" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="350" y="310" as="targetPoint"/><Array as="points"><mxPoint x="350" y="300"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f4" value="Confirmation / Error Message" style="edgeStyle=orthogonalEdgeStyle;fontSize=9;dashed=1;" edge="1" source="system" target="student" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="350" y="340" as="targetPoint"/><Array as="points"><mxPoint x="350" y="330"/></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
