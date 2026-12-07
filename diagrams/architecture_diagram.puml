@@ -1,0 +1,76 @@
+@startuml ArchitectureDiagram
+title Architecture Diagram — TaskTrack
+
+skinparam backgroundColor #FEFEFE
+skinparam componentBackgroundColor #4361EE
+skinparam componentFontColor #FFFFFF
+skinparam componentBorderColor #3A56D4
+skinparam databaseBackgroundColor #F0F0F5
+skinparam databaseBorderColor #1A1A2E
+skinparam packageBackgroundColor #FAFAFE
+skinparam packageBorderColor #CCCCCC
+skinparam noteBackgroundColor #E8F5F3
+skinparam noteBorderColor #2A9D8F
+skinparam arrowColor #1A1A2E
+
+actor "Student" as user
+
+package "Browser (Client)" {
+    component "HTML Pages\n(Jinja2 Templates)" as html
+    component "CSS Styling\n(style.css)" as css
+    component "JavaScript\n(app.js)" as js
+
+    html -[hidden]right- css
+    css -[hidden]right- js
+}
+
+package "FastAPI Application (Server)" {
+    component "Routes &\nTemplate Rendering\n(main.py)" as routes
+    component "Pydantic Validation\n(schemas.py)" as schemas
+    component "CRUD Operations\n(crud.py)" as crud
+    component "SQLAlchemy Models\n(models.py)" as models
+
+    routes --> schemas : Validate\nrequest data
+    routes --> crud : Call CRUD\nfunctions
+    crud --> models : Use ORM\nmodel
+}
+
+package "Data Layer" {
+    database "SQLite\n(tasktrack.db)" as db
+}
+
+user --> html : Interacts with\nforms and buttons
+js --> routes : HTTP requests\n(JSON API calls)
+routes --> html : Render templates\n(Jinja2)
+html --> user : Display pages\nwith data
+
+models --> db : SQLAlchemy ORM\n(parameterised queries)
+db --> models : Query results
+
+note right of db
+  **Technology:** SQLite 3
+  **File:** tasktrack.db (local)
+  **Tables:** assignments
+  **Persistence:** survives restart
+end note
+
+note bottom of routes
+  **Technology:** Python FastAPI + Uvicorn
+  **Endpoints:**
+  - POST /assignments (create)
+  - GET /assignments (list + filter)
+  - GET /assignments/{id} (get one)
+  - PUT /assignments/{id} (update)
+  - DELETE /assignments/{id} (delete)
+  - PATCH /assignments/{id}/status (toggle)
+  **Docs:** /docs (auto-generated OpenAPI)
+end note
+
+note right of html
+  **Technology:** HTML5, CSS3, Vanilla JS
+  **Templates:** Jinja2 (server-rendered)
+  **Accessibility:** ARIA labels,
+  keyboard navigation, skip link
+end note
+
+@enduml

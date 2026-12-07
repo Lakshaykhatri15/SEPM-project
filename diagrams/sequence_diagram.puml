@@ -1,0 +1,92 @@
+@startuml SequenceDiagram
+title Sequence Diagram — Create Assignment
+
+skinparam backgroundColor #FEFEFE
+skinparam participantBackgroundColor #4361EE
+skinparam participantFontColor #FFFFFF
+skinparam participantBorderColor #3A56D4
+skinparam databaseBackgroundColor #F0F0F5
+skinparam databaseBorderColor #1A1A2E
+skinparam noteBackgroundColor #E8F5F3
+skinparam noteBorderColor #2A9D8F
+
+actor Student
+participant "Browser\n(HTML/JS)" as Browser
+participant "FastAPI\n(main.py)" as API
+participant "Pydantic\n(schemas.py)" as Validate
+participant "CRUD\n(crud.py)" as CRUD
+database "SQLite\n(tasktrack.db)" as DB
+
+== Normal Flow: Successful Create ==
+
+Student -> Browser : Fill in title, subject,\ndue date and submit
+activate Browser
+
+Browser -> Browser : Client-side validation\n(required fields, format)
+Browser -> API : POST /assignments\n{title, subject, due_date, description}
+activate API
+
+API -> Validate : AssignmentCreate(data)
+activate Validate
+Validate -> Validate : Strip whitespace\nCheck min/max length\nParse date format
+Validate --> API : Validated data
+deactivate Validate
+
+API -> CRUD : create_assignment(db, data)
+activate CRUD
+CRUD -> DB : INSERT INTO assignments\n(title, subject, due_date,\ndescription, status='Pending',\ncreated_at=now)
+activate DB
+DB --> CRUD : Saved record (with id)
+deactivate DB
+CRUD --> API : Assignment object
+deactivate CRUD
+
+API -> API : Compute is_overdue\n(due_date < today\nAND status ≠ Completed)
+API --> Browser : 201 Created\n{id, title, subject, due_date,\nstatus, is_overdue, created_at}
+deactivate API
+
+Browser --> Student : Redirect to home page\nAssignment list updated
+deactivate Browser
+
+== Alternative Flow: Missing Title ==
+
+Student -> Browser : Leave title empty,\nfill subject and due date,\nsubmit
+activate Browser
+
+Browser -> Browser : Client-side check:\ntitle is empty
+Browser --> Student : Error: "Title is required."
+deactivate Browser
+
+note right of Browser
+  Client-side validation catches
+  the error before any server
+  request is made.
+end note
+
+== Alternative Flow: Invalid Due Date ==
+
+Student -> Browser : Fill title and subject,\nenter invalid date, submit
+activate Browser
+
+Browser -> API : POST /assignments\n{title, subject, due_date="bad"}
+activate API
+
+API -> Validate : AssignmentCreate(data)
+activate Validate
+Validate -> Validate : date parsing fails
+Validate --> API : ValidationError
+deactivate Validate
+
+API --> Browser : 422 Unprocessable Content\n{detail: [{field: "due_date",\nmessage: "Due date must be a\nvalid date in YYYY-MM-DD format."}]}
+deactivate API
+
+Browser --> Student : Error displayed:\n"Due date must be a valid\ndate in YYYY-MM-DD format."
+deactivate Browser
+
+note right of DB
+  No record is created
+  in the database when
+  validation fails.
+end note
+
+@enduml
