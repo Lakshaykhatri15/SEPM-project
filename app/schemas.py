@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class AssignmentCreate(BaseModel):
@@ -9,6 +9,21 @@ class AssignmentCreate(BaseModel):
     description: str | None = None
     due_date: date
 
+    @field_validator("title", "subject", mode="before")
+    @classmethod
+    def strip_whitespace(cls, v: str) -> str:
+        if isinstance(v, str):
+            return v.strip()
+        return v
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def empty_description_to_none(cls, v: str | None) -> str | None:
+        if isinstance(v, str):
+            v = v.strip()
+            return v if v else None
+        return v
+
 
 class AssignmentUpdate(BaseModel):
     title: str | None = Field(None, min_length=1, max_length=200)
@@ -16,6 +31,21 @@ class AssignmentUpdate(BaseModel):
     description: str | None = None
     due_date: date | None = None
     status: str | None = Field(None, pattern="^(Pending|Completed)$")
+
+    @field_validator("title", "subject", mode="before")
+    @classmethod
+    def strip_whitespace(cls, v: str | None) -> str | None:
+        if isinstance(v, str):
+            return v.strip()
+        return v
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def empty_description_to_none(cls, v: str | None) -> str | None:
+        if isinstance(v, str):
+            v = v.strip()
+            return v if v else None
+        return v
 
 
 class AssignmentResponse(BaseModel):
