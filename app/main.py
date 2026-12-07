@@ -1,0 +1,111 @@
+from contextlib import asynccontextmanager
+from datetime import date
+
+from fastapi import FastAPI, Depends, HTTPException, Request, Query
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
+
+from app.database import Base, engine, get_db
+from app.schemas import AssignmentCreate, AssignmentUpdate, AssignmentResponse
+from app import crud
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="TaskTrack", version="1.0.0", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+templates = Jinja2Templates(directory="app/templates")
+
+
+def to_response(assignment) -> dict:
+    return {
+        "id": assignment.id,
+        "title": assignment.title,
+        "subject": assignment.subject,
+        "description": assignment.description,
+        "due_date": assignment.due_date,
+        "status": assignment.status,
+        "created_at": assignment.created_at,
+        "is_overdue": crud.is_overdue(assignment),
+    }
+
+
+# --- HTML Pages ---
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request, status: str | None = None, db: Session = Depends(get_db)):
+    assignments = crud.get_assignments(db, status_filter=status)
+    assignment_list = [to_response(a) for a in assignments]
+    return templates.TemplateResponse(request, "index.html", {
+        "assignments": assignment_list,
+        "current_filter": status or "All",
+    })
+
+
+@app.get("/new", response_class=HTMLResponse)
+def new_form(request: Request):
+    return templates.TemplateResponse(request, "form.html", {
+        "assignment": None,
+        "edit": False,
+    })
+
+
+@app.get("/edit/{assignment_id}", response_class=HTMLResponse)
+def edit_form(request: Request, assignment_id: int, db: Session = Depends(get_db)):
+    assignment = crud.get_assignment(db, assignment_id)
+    if not assignment:
+        raise HTTPException(status_code=404, detail="Assignment not found")
+    return templates.TemplateResponse(request, "form.html", {
+        "assignment": to_response(assignment),
+        "edit": True,
+    })
+
+
+# --- API Endpoints ---
+
+@app.post("/assignments", response_model=AssignmentResponse, status_code=201)
+def create(data: AssignmentCreate, db: Session = Depends(get_db)):
+    assignment = crud.create_assignment(db, data)
+    return to_response(assignment)
+
+
+@app.get("/assignments", response_model=list[AssignmentResponse])
+def list_all(status: str | None = Query(None), db: Session = Depends(get_db)):
+    assignments = crud.get_assignments(db, status_filter=status)
+    return [to_response(a) for a in assignments]
+
+
+@app.get("/assignments/{assignment_id}", response_model=AssignmentResponse)
+def get_one(assignment_id: int, db: Session = Depends(get_db)):
+    assignment = crud.get_assignment(db, assignment_id)
+    if not assignment:
+        raise HTTPException(status_code=404, detail="Assignment not found")
+    return to_response(assignment)
+
+
+@app.put("/assignments/{assignment_id}", response_model=AssignmentResponse)
+def update(assignment_id: int, data: AssignmentUpdate, db: Session = Depends(get_db)):
+    assignment = crud.update_assignment(db, assignment_id, data)
+    if not assignment:
+        raise HTTPException(status_code=404, detail="Assignment not found")
+    return to_response(assignment)
+
+
+@app.delete("/assignments/{assignment_id}", status_code=204)
+def delete(assignment_id: int, db: Session = Depends(get_db)):
+    if not crud.delete_assignment(db, assignment_id):
+        raise HTTPException(status_code=404, detail="Assignment not found")
+
+
+@app.patch("/assignments/{assignment_id}/status", response_model=AssignmentResponse)
+def toggle(assignment_id: int, db: Session = Depends(get_db)):
+    assignment = crud.toggle_status(db, assignment_id)
+    if not assignment:
+        raise HTTPException(status_code=404, detail="Assignment not found")
+    return to_response(assignment)
