@@ -23,12 +23,29 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
 
+FRIENDLY_MESSAGES = {
+    ("title", "missing"): "Title is required.",
+    ("title", "string_too_short"): "Title cannot be empty.",
+    ("title", "string_too_long"): "Title must be 200 characters or fewer.",
+    ("subject", "missing"): "Subject is required.",
+    ("subject", "string_too_short"): "Subject cannot be empty.",
+    ("subject", "string_too_long"): "Subject must be 100 characters or fewer.",
+    ("due_date", "missing"): "Due date is required.",
+    ("due_date", "date_from_datetime_parsing"): "Due date must be a valid date in YYYY-MM-DD format.",
+    ("due_date", "date_parsing"): "Due date must be a valid date in YYYY-MM-DD format.",
+    ("status", "string_pattern_mismatch"): "Status must be either Pending or Completed.",
+}
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError):
     errors = []
     for err in exc.errors():
         field = err["loc"][-1] if err["loc"] else "unknown"
-        errors.append({"field": field, "message": err["msg"]})
+        err_type = err.get("type", "")
+        friendly = FRIENDLY_MESSAGES.get((str(field), err_type))
+        message = friendly if friendly else err["msg"]
+        errors.append({"field": str(field), "message": message})
     return JSONResponse(status_code=422, content={"detail": errors})
 
 

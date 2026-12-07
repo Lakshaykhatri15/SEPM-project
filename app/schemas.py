@@ -4,10 +4,19 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class AssignmentCreate(BaseModel):
-    title: str = Field(..., min_length=1, max_length=200)
-    subject: str = Field(..., min_length=1, max_length=100)
+    title: str = Field(
+        ..., min_length=1, max_length=200,
+        json_schema_extra={"description": "Assignment title (required, 1–200 characters)"},
+    )
+    subject: str = Field(
+        ..., min_length=1, max_length=100,
+        json_schema_extra={"description": "Subject or course name (required, 1–100 characters)"},
+    )
     description: str | None = None
-    due_date: date
+    due_date: date = Field(
+        ...,
+        json_schema_extra={"description": "Due date in YYYY-MM-DD format (required)"},
+    )
 
     @field_validator("title", "subject", mode="before")
     @classmethod
