@@ -1,0 +1,65 @@
+@startgantt
+title TaskTrack — Project Schedule (Gantt Chart)
+
+printscale daily
+
+Project starts 2026-12-08
+
+-- Project Initiation & Requirements --
+[Problem statement & scope] starts 2026-12-08 and lasts 1 day
+[Set up GitHub repo] starts 2026-12-08 and lasts 1 day
+[Set up Trello board] starts 2026-12-08 and lasts 1 day
+[Functional requirements] starts 2026-12-08 and lasts 1 day
+[Non-functional requirements] starts 2026-12-08 and lasts 1 day
+[Review requirements] starts 2026-12-09 and lasts 1 day
+
+-- Planning --
+[Process model & diagram] starts 2026-12-09 and lasts 1 day
+[WBS & schedule] starts 2026-12-09 and lasts 1 day
+[Risk register] starts 2026-12-09 and lasts 1 day
+
+-- Milestone: Requirements & Planning Frozen --
+
+-- Iteration 1: Core Backend --
+[Database layer] starts 2026-12-09 and lasts 1 day
+[Pydantic schemas] starts 2026-12-10 and lasts 1 day
+[CRUD functions] starts 2026-12-10 and lasts 1 day
+[FastAPI endpoints] starts 2026-12-10 and lasts 1 day
+[Test API] starts 2026-12-11 and lasts 1 day
+
+-- Iteration 2: Frontend & Validation --
+[HTML templates & CSS] starts 2026-12-11 and lasts 1 day
+[JavaScript interactivity] starts 2026-12-11 and lasts 1 day
+[Input validation] starts 2026-12-11 and lasts 1 day
+[Test full workflow] starts 2026-12-12 and lasts 1 day
+
+-- Iteration 3: Status & Overdue --
+[Status toggle & overdue logic] starts 2026-12-12 and lasts 1 day
+[Filter by status] starts 2026-12-12 and lasts 1 day
+[Test status/date combinations] starts 2026-12-12 and lasts 1 day
+
+-- Milestone: Feature Complete --
+
+-- Iteration 4: Diagrams --
+[DFD Level 0] starts 2026-12-13 and lasts 1 day
+[DFD Level 1] starts 2026-12-13 and lasts 1 day
+[DFD Level 2] starts 2026-12-13 and lasts 1 day
+[Data dictionary] starts 2026-12-14 and lasts 1 day
+[Sequence diagram] starts 2026-12-13 and lasts 1 day
+[Architecture diagram] starts 2026-12-13 and lasts 1 day
+[Cross-check diagrams] starts 2026-12-14 and lasts 1 day
+
+-- Report & Presentation --
+[Ethics & risk section] starts 2026-12-13 and lasts 1 day
+[Report sections 1-4] starts 2026-12-14 and lasts 1 day
+[Report sections 5-6] starts 2026-12-14 and lasts 1 day
+[Report sections 7-8] starts 2026-12-14 and lasts 1 day
+[Presentation slides] starts 2026-12-15 and lasts 1 day
+
+-- Integration & Submission --
+[Acceptance checklist] starts 2026-12-15 and lasts 1 day
+[Fix gaps] starts 2026-12-15 and lasts 1 day
+[Rehearsal] starts 2026-12-15 and lasts 1 day
+[Final submit] starts 2026-12-15 and lasts 1 day
+
+@endgantt
