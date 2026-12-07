@@ -1,0 +1,68 @@
+@startuml ProcessModel
+title Iterative Development Process Model — TaskTrack
+
+skinparam backgroundColor #FEFEFE
+skinparam activityBackgroundColor #4361EE
+skinparam activityFontColor #FFFFFF
+skinparam activityBorderColor #3A56D4
+skinparam arrowColor #1A1A2E
+skinparam noteBorderColor #2A9D8F
+skinparam noteBackgroundColor #E8F5F3
+
+|Project Phases|
+
+start
+
+:__Phase: Requirements & Planning__;
+note right
+  - Define problem statement & scope
+  - Document FR-01 to FR-09, NFRs
+  - Create WBS, schedule, risk register
+  - Set up GitHub repo & Trello board
+end note
+
+partition "Iteration 1: Core Backend" {
+  :Plan iteration scope;
+  :Build database layer & CRUD API;
+  :Test API endpoints;
+  :Review & refine;
+}
+
+partition "Iteration 2: Frontend & Validation" {
+  :Plan iteration scope;
+  :Build HTML templates & forms;
+  :Implement input validation;
+  :Test create/edit/delete workflow;
+  :Review & refine;
+}
+
+partition "Iteration 3: Status & Overdue Logic" {
+  :Plan iteration scope;
+  :Implement status toggle;
+  :Implement overdue detection & display;
+  :Implement filtering;
+  :Test all status/date combinations;
+  :Review & refine;
+}
+
+partition "Iteration 4: Documentation & Diagrams" {
+  :Plan iteration scope;
+  :Create DFD Level 0, 1, 2;
+  :Create data dictionary;
+  :Create sequence & architecture diagrams;
+  :Cross-check diagram consistency;
+  :Review & refine;
+}
+
+:__Phase: Integration & Delivery__;
+note right
+  - Write ethics & risk section
+  - Assemble final report
+  - Build presentation slides
+  - Full acceptance checklist
+  - Rehearse & submit
+end note
+
+stop
+
+@enduml
