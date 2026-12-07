@@ -1,44 +1,69 @@
 {% extends "base.html" %}
 {% block title %}All Assignments{% endblock %}
 {% block content %}
-<h1>Assignments</h1>
-
-<div class="filters">
-    <a href="/" class="btn {% if current_filter == 'All' %}btn-active{% endif %}">All</a>
-    <a href="/?status=Pending" class="btn {% if current_filter == 'Pending' %}btn-active{% endif %}">Pending</a>
-    <a href="/?status=Completed" class="btn {% if current_filter == 'Completed' %}btn-active{% endif %}">Completed</a>
+<div class="page-header">
+    <h1>Assignments</h1>
+    <p class="count">{{ assignments | length }} assignment{{ 's' if assignments | length != 1 else '' }}{% if current_filter != 'All' %} ({{ current_filter }}){% endif %}</p>
 </div>
 
+<nav class="filters" aria-label="Filter assignments">
+    <a href="/" class="btn {% if current_filter == 'All' %}btn-active{% endif %}" aria-current="{{ 'page' if current_filter == 'All' else 'false' }}">All</a>
+    <a href="/?status=Pending" class="btn {% if current_filter == 'Pending' %}btn-active{% endif %}" aria-current="{{ 'page' if current_filter == 'Pending' else 'false' }}">Pending</a>
+    <a href="/?status=Completed" class="btn {% if current_filter == 'Completed' %}btn-active{% endif %}" aria-current="{{ 'page' if current_filter == 'Completed' else 'false' }}">Completed</a>
+</nav>
+
 {% if assignments %}
-<table>
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Subject</th>
-            <th>Due Date</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for a in assignments %}
-        <tr class="{% if a.is_overdue %}overdue{% endif %}">
-            <td>{{ a.title }}</td>
-            <td>{{ a.subject }}</td>
-            <td>{{ a.due_date }}{% if a.is_overdue %} <span class="badge-overdue">OVERDUE</span>{% endif %}</td>
-            <td><span class="status-{{ a.status | lower }}">{{ a.status }}</span></td>
-            <td class="actions">
-                <button class="btn btn-sm btn-toggle" onclick="toggleStatus({{ a.id }})">
-                    {% if a.status == 'Pending' %}Complete{% else %}Reopen{% endif %}
-                </button>
-                <a href="/edit/{{ a.id }}" class="btn btn-sm">Edit</a>
-                <button class="btn btn-sm btn-danger" onclick="deleteAssignment({{ a.id }}, '{{ a.title }}')">Delete</button>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="table-wrap" role="region" aria-label="Assignment list" tabindex="0">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Title</th>
+                <th scope="col">Subject</th>
+                <th scope="col">Due Date</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in assignments %}
+            <tr class="{% if a.is_overdue %}overdue{% elif a.status == 'Completed' %}completed{% endif %}">
+                <td>
+                    <span class="assignment-title">{{ a.title }}</span>
+                    {% if a.description %}
+                    <span class="assignment-desc">{{ a.description }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ a.subject }}</td>
+                <td>
+                    <span class="date-cell">{{ a.due_date }}</span>
+                    {% if a.is_overdue %}
+                    <span class="badge-overdue" role="status" aria-label="This assignment is overdue">OVERDUE</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="status-badge status-{{ a.status | lower }}">{{ a.status }}</span>
+                </td>
+                <td class="actions">
+                    <button class="btn btn-sm btn-toggle"
+                            onclick="toggleStatus({{ a.id }})"
+                            aria-label="{{ 'Mark as completed' if a.status == 'Pending' else 'Reopen assignment' }}: {{ a.title }}">
+                        {% if a.status == 'Pending' %}&#10003; Complete{% else %}&#8634; Reopen{% endif %}
+                    </button>
+                    <a href="/edit/{{ a.id }}" class="btn btn-sm" aria-label="Edit: {{ a.title }}">Edit</a>
+                    <button class="btn btn-sm btn-danger"
+                            onclick="deleteAssignment({{ a.id }}, '{{ a.title | replace("'", "\\'") }}')"
+                            aria-label="Delete: {{ a.title }}">Delete</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p class="empty">No assignments found.</p>
+<div class="empty-state">
+    <p class="empty-icon">&#128203;</p>
+    <p class="empty-text">No assignments found.</p>
+    <a href="/new" class="btn btn-primary">Create your first assignment</a>
+</div>
 {% endif %}
 {% endblock %}
