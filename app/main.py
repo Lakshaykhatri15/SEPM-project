@@ -1,8 +1,8 @@
 from contextlib import asynccontextmanager
-from datetime import date
 
 from fastapi import FastAPI, Depends, HTTPException, Request, Query
-from fastapi.responses import HTMLResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -21,6 +21,15 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="TaskTrack", version="1.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    errors = []
+    for err in exc.errors():
+        field = err["loc"][-1] if err["loc"] else "unknown"
+        errors.append({"field": field, "message": err["msg"]})
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 def to_response(assignment) -> dict:
@@ -69,19 +78,19 @@ def edit_form(request: Request, assignment_id: int, db: Session = Depends(get_db
 
 # --- API Endpoints ---
 
-@app.post("/assignments", response_model=AssignmentResponse, status_code=201)
+@app.post("/assignments", response_model=AssignmentResponse, status_code=201, tags=["assignments"])
 def create(data: AssignmentCreate, db: Session = Depends(get_db)):
     assignment = crud.create_assignment(db, data)
     return to_response(assignment)
 
 
-@app.get("/assignments", response_model=list[AssignmentResponse])
+@app.get("/assignments", response_model=list[AssignmentResponse], tags=["assignments"])
 def list_all(status: str | None = Query(None), db: Session = Depends(get_db)):
     assignments = crud.get_assignments(db, status_filter=status)
     return [to_response(a) for a in assignments]
 
 
-@app.get("/assignments/{assignment_id}", response_model=AssignmentResponse)
+@app.get("/assignments/{assignment_id}", response_model=AssignmentResponse, tags=["assignments"])
 def get_one(assignment_id: int, db: Session = Depends(get_db)):
     assignment = crud.get_assignment(db, assignment_id)
     if not assignment:
@@ -89,7 +98,7 @@ def get_one(assignment_id: int, db: Session = Depends(get_db)):
     return to_response(assignment)
 
 
-@app.put("/assignments/{assignment_id}", response_model=AssignmentResponse)
+@app.put("/assignments/{assignment_id}", response_model=AssignmentResponse, tags=["assignments"])
 def update(assignment_id: int, data: AssignmentUpdate, db: Session = Depends(get_db)):
     assignment = crud.update_assignment(db, assignment_id, data)
     if not assignment:
@@ -97,13 +106,13 @@ def update(assignment_id: int, data: AssignmentUpdate, db: Session = Depends(get
     return to_response(assignment)
 
 
-@app.delete("/assignments/{assignment_id}", status_code=204)
+@app.delete("/assignments/{assignment_id}", status_code=204, tags=["assignments"])
 def delete(assignment_id: int, db: Session = Depends(get_db)):
     if not crud.delete_assignment(db, assignment_id):
         raise HTTPException(status_code=404, detail="Assignment not found")
 
 
-@app.patch("/assignments/{assignment_id}/status", response_model=AssignmentResponse)
+@app.patch("/assignments/{assignment_id}/status", response_model=AssignmentResponse, tags=["assignments"])
 def toggle(assignment_id: int, db: Session = Depends(get_db)):
     assignment = crud.toggle_status(db, assignment_id)
     if not assignment:
