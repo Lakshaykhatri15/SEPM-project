@@ -2,7 +2,6 @@
 
 from datetime import date, timedelta
 
-
 YESTERDAY = (date.today() - timedelta(days=1)).isoformat()
 TOMORROW = (date.today() + timedelta(days=1)).isoformat()
 
@@ -110,7 +109,7 @@ class TestHTMLWorkflow:
 
     def test_home_empty_state(self, client):
         html = client.get("/").text
-        assert "No assignments found" in html
+        assert "No assignments yet" in html
         assert "Create your first assignment" in html
 
     def test_home_shows_data_after_create(self, client):
@@ -160,7 +159,7 @@ class TestHTMLWorkflow:
         aid = r.json()["id"]
         client.delete(f"/assignments/{aid}")
         html = client.get("/").text
-        assert "No assignments found" in html
+        assert "No assignments yet" in html
 
 
 class TestEdgeCases:
@@ -207,7 +206,7 @@ class TestEdgeCases:
             "due_date": TOMORROW,
         })
         html = client.get("/").text
-        assert "<script>" not in html
+        assert '<script>alert("xss")</script>' not in html
         assert "&lt;script&gt;" in html
 
     def test_delete_then_create_only_new_remains(self, client):
@@ -216,7 +215,7 @@ class TestEdgeCases:
         })
         id1 = r1.json()["id"]
         client.delete(f"/assignments/{id1}")
-        r2 = client.post("/assignments", json={
+        client.post("/assignments", json={
             "title": "Second", "subject": "S", "due_date": TOMORROW,
         })
         res = client.get("/assignments")

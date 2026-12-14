@@ -46,16 +46,16 @@ TaskTrack uses a **three-layer architecture** deployed locally on a single machi
 | Component | Technology | Purpose |
 |---|---|---|
 | HTML Pages | Jinja2 templates (server-rendered) | Structure and content of all pages (home, new, edit) |
-| CSS | style.css | Styling, layout, responsive design, accessibility (contrast, focus states) |
-| JavaScript | app.js (vanilla JS) | Client-side validation, form submission via Fetch API, delete confirmation, status toggle |
+| CSS | style.css (CSS custom properties) | Styling, layout, responsive design, dark mode (prefers-color-scheme), accessibility (AA contrast, focus states) |
+| JavaScript | app.js (vanilla JS) | Client-side validation, form submission via Fetch API, `<dialog>` delete confirmation, in-place status toggle, toast notifications, relative due dates, search, sort, subject filter |
 
 ### 2. FastAPI Application (Server Layer)
 
 | Component | Technology | Purpose |
 |---|---|---|
-| Routes & Template Rendering | FastAPI + Jinja2Templates (`main.py`) | HTTP endpoint handlers, template rendering, error handling |
-| Pydantic Validation | Pydantic v2 (`schemas.py`) | Request body validation — field types, lengths, whitespace stripping, status pattern |
-| CRUD Operations | Python functions (`crud.py`) | Business logic — create, read, update, delete, toggle status, compute overdue |
+| Routes & Template Rendering | FastAPI + Jinja2Templates (`main.py`) | HTTP endpoint handlers, template rendering, error handling, `/health` readiness probe |
+| Pydantic Validation | Pydantic v2 (`schemas.py`) | Request body validation — field types, lengths, whitespace stripping, status pattern, distant-past date rejection |
+| CRUD Operations | Python functions (`crud.py`) | Business logic — create, read, update, delete, toggle status, compute overdue, search, subject filter, sort |
 | SQLAlchemy Models | SQLAlchemy 2.x ORM (`models.py`) | Database table mapping, CHECK constraint on status |
 
 ### 3. Data Layer
@@ -73,7 +73,7 @@ TaskTrack uses a **three-layer architecture** deployed locally on a single machi
 | **SQLAlchemy** | Industry-standard Python ORM. Generates parameterised SQL queries automatically, preventing SQL injection. Supports migration to other databases if needed. |
 | **SQLite** | Zero-configuration, file-based database. No server process needed. Ideal for single-user local deployment. |
 | **Jinja2** | Server-side templating integrated with FastAPI/Starlette. Automatic HTML escaping prevents XSS. |
-| **Vanilla JavaScript** | No framework dependency. Sufficient for simple form handling, fetch requests, and confirm dialogs. |
+| **Vanilla JavaScript** | No framework dependency. Sufficient for form handling, fetch requests, `<dialog>` confirmations, toast UI, and client-side search/sort. |
 | **Uvicorn** | ASGI server for FastAPI. Supports hot reload during development. |
 
 ## Deployment
@@ -82,6 +82,8 @@ TaskTrack uses a **three-layer architecture** deployed locally on a single machi
 - **Server:** Uvicorn running on `http://127.0.0.1:8000`
 - **Database:** `tasktrack.db` file in the project root directory
 - **No external services:** No cloud, no external APIs, no authentication server
+- **CI:** GitHub Actions runs pytest and ruff on push/PR to `main` and `phases` branches
+- **Seed data:** `scripts/seed.py` populates 12 realistic sample assignments for demos (idempotent; skips if data already exists)
 
 ## Scalability Limits and Bottlenecks
 

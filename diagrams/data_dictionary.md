@@ -15,6 +15,11 @@ This data dictionary defines all data flows, data stores, and data elements used
 | Delete Request | Student | 1.3 Delete Assignment | Request to remove a specific assignment | assignment_id |
 | Status Change Request | Student | 1.4 Change Status | Request to toggle an assignment's status | assignment_id |
 | Filter Request | Student | 2.0 Display Assignments | Request to filter the displayed list by status | status_filter = {"All" \| "Pending" \| "Completed"} |
+| Search Request | Student | 2.0 Display Assignments | Free-text search query matching title or subject | search_query |
+| Subject Filter Request | Student | 2.0 Display Assignments | Request to filter by a specific subject | subject_filter |
+| Sort Request | Student | 2.0 Display Assignments | Request to sort by a column in a given direction | sort_by + sort_dir |
+| Health Check Request | External System | 0.0 TaskTrack System | Readiness probe from monitoring or CI | — |
+| Health Check Response | 0.0 TaskTrack System | External System | JSON status indicating the application is running | {"status": "ok"} |
 | New Assignment Record | 1.1 Create Assignment | D1 Assignment Data Store | A complete new record to be inserted | id + title + subject + due_date + description + status + created_at |
 | Updated Assignment Record | 1.2 Edit Assignment | D1 Assignment Data Store | Modified fields for an existing record | assignment_id + changed fields |
 | Assignment Record | D1 Assignment Data Store | 1.0 / 1.1–1.4 / 2.0 | A single assignment record retrieved from storage | id + title + subject + description + due_date + status + created_at |
@@ -41,12 +46,17 @@ This data dictionary defines all data flows, data stores, and data elements used
 | title | TEXT | 1–200 characters | Yes | Cannot be empty or whitespace-only; stripped of leading/trailing whitespace before storage |
 | subject | TEXT | 1–100 characters | Yes | Cannot be empty or whitespace-only; stripped of leading/trailing whitespace before storage |
 | description | TEXT | Unlimited | No | Optional; if empty or whitespace-only, stored as NULL |
-| due_date | DATE | YYYY-MM-DD | Yes | Must be a valid calendar date in ISO 8601 format |
+| due_date | DATE | YYYY-MM-DD | Yes | Must be a valid calendar date in ISO 8601 format; must not be more than 2 years in the past |
 | status | TEXT | "Pending" or "Completed" | Yes | Default: "Pending" on creation; only two allowed values enforced by CHECK constraint; toggled via status change request |
 | created_at | DATETIME | ISO 8601 timestamp | System-generated | Automatically set to current UTC timestamp when the record is created; not modifiable by the student |
 | is_overdue | BOOLEAN (computed) | true / false | Computed | NOT stored in the database; computed at display time as: `due_date < today AND status ≠ "Completed"`; due today is NOT overdue |
+| is_due_soon | BOOLEAN (computed) | true / false | Computed | NOT stored in the database; computed at display time in JavaScript as: `due_date` is within 3 days from today AND status is Pending. Shown as a relative date hint (e.g. "Due tomorrow", "Due in 2 days") |
 | assignment_id | INTEGER | Positive integer | Yes (for edit/delete/status) | References the `id` field of an existing assignment record |
 | status_filter | TEXT | "All", "Pending", or "Completed" | No | Used in display requests; "All" or absent means no filtering; invalid values are ignored (all records returned) |
+| search_query | TEXT | Variable | No | Free-text search term; matched case-insensitively against title and subject using SQL LIKE |
+| subject_filter | TEXT | Variable | No | Exact subject name; only assignments with this subject are returned |
+| sort_by | TEXT | "title", "subject", "due_date", or "status" | No | Column to sort by; defaults to "due_date"; unrecognised values fall back to "due_date" |
+| sort_dir | TEXT | "asc" or "desc" | No | Sort direction; defaults to "asc" |
 | field | TEXT | Variable | Part of error | The name of the input field that failed validation (e.g., "title", "due_date") |
 | message | TEXT | Variable | Part of error | Human-readable description of the validation failure |
 
@@ -65,6 +75,11 @@ This data dictionary defines all data flows, data stores, and data elements used
 | status (element) | `Assignment.status` | `status TEXT NOT NULL CHECK(...)` | FR-06 |
 | is_overdue (computed) | `crud.is_overdue()` | Not stored | FR-08 |
 | Filter Request (flow) | `?status=` query parameter | — | FR-07 |
+| Search Request (flow) | `?search=` query parameter | — | UI polish (Phase 16) |
+| Subject Filter Request (flow) | `?subject=` query parameter | — | UI polish (Phase 16) |
+| Sort Request (flow) | `?sort=` + `?dir=` query parameters | — | UI polish (Phase 16) |
 | Delete Request (flow) | `DELETE /assignments/{id}` | — | FR-05 |
 | Status Change Request (flow) | `PATCH /assignments/{id}/status` | — | FR-06 |
 | Validation Error (flow) | `422` response with `{field, message}` | — | FR-09 |
+| is_due_soon (computed) | JavaScript in `app.js` | Not stored | UI polish (Phase 16) |
+| Health Check (flow) | `GET /health` | — | NFR (operational readiness) |

@@ -2,11 +2,8 @@
 
 from datetime import date, timedelta
 
-import pytest
-
 from app.crud import create_assignment, is_overdue, toggle_status
 from app.schemas import AssignmentCreate
-
 
 YESTERDAY = (date.today() - timedelta(days=1)).isoformat()
 TODAY = date.today().isoformat()

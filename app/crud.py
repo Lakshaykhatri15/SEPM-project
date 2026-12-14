@@ -20,11 +20,40 @@ def create_assignment(db: Session, data: AssignmentCreate) -> Assignment:
     return assignment
 
 
-def get_assignments(db: Session, status_filter: str | None = None) -> list[Assignment]:
+def get_assignments(
+    db: Session,
+    status_filter: str | None = None,
+    search: str | None = None,
+    subject_filter: str | None = None,
+    sort_by: str | None = None,
+    sort_dir: str | None = None,
+) -> list[Assignment]:
     query = db.query(Assignment)
     if status_filter in ("Pending", "Completed"):
         query = query.filter(Assignment.status == status_filter)
-    return query.order_by(Assignment.due_date).all()
+    if subject_filter:
+        query = query.filter(Assignment.subject == subject_filter)
+    if search:
+        term = f"%{search}%"
+        query = query.filter(
+            (Assignment.title.ilike(term)) | (Assignment.subject.ilike(term))
+        )
+    sort_column = {
+        "title": Assignment.title,
+        "subject": Assignment.subject,
+        "due_date": Assignment.due_date,
+        "status": Assignment.status,
+    }.get(sort_by or "", Assignment.due_date)
+    if sort_dir == "desc":
+        query = query.order_by(sort_column.desc())
+    else:
+        query = query.order_by(sort_column)
+    return query.all()
+
+
+def get_subjects(db: Session) -> list[str]:
+    rows = db.query(Assignment.subject).distinct().order_by(Assignment.subject).all()
+    return [r[0] for r in rows]
 
 
 def get_assignment(db: Session, assignment_id: int) -> Assignment | None:

@@ -224,6 +224,21 @@ README.md          — purpose, team, stack, setup, usage, limitations
 
 ---
 
+### Phase 16 — Polish & Professional UI
+- UI overhaul: modern SaaS-style design with dark mode (prefers-color-scheme), toast notifications, accessible `<dialog>` delete confirmation, in-place status toggle, relative due dates
+- Fix XSS vulnerability in delete button (use data attributes + event delegation)
+- Split requirements.txt into runtime and dev dependencies
+- Add friendly HTML 404 page (not raw JSON)
+- Add search box (title + subject), sortable table columns, subject filter dropdown
+- Add `scripts/seed.py` with 12 realistic sample assignments
+- Add `/health` endpoint for readiness checks
+- Add GitHub Actions CI workflow (pytest + ruff)
+- Update README with badges and professional formatting
+- Add CHANGELOG.md
+- Keep FR-01–FR-09 scope and out-of-scope list unchanged; these are UX polish, not new functional requirements
+
+---
+
 ## Key Rules
 
 - **FastAPI replaces Flask** — use Pydantic for validation, Uvicorn to run, SQLAlchemy for ORM

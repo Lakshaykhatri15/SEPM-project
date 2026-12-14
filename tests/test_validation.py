@@ -1,7 +1,5 @@
 """Phase 7 tests: input validation and error handling."""
 
-import pytest
-from app.schemas import AssignmentCreate, AssignmentUpdate
 
 
 # --- Server-side validation via API ---

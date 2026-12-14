@@ -89,4 +89,29 @@ note right of DB
   validation fails.
 end note
 
+== Normal Flow: Search and Filter ==
+
+Student -> Browser : Type search query,\nselect subject and sort
+activate Browser
+
+Browser -> API : GET /?search=math\n&subject=Mathematics\n&sort=due_date&dir=asc
+activate API
+
+API -> CRUD : get_assignments(db,\nsearch="math",\nsubject_filter="Mathematics",\nsort_by="due_date",\nsort_dir="asc")
+activate CRUD
+CRUD -> DB : SELECT * FROM assignments\nWHERE (title LIKE '%math%'\nOR subject LIKE '%math%')\nAND subject = 'Mathematics'\nORDER BY due_date ASC
+activate DB
+DB --> CRUD : Filtered records
+deactivate DB
+CRUD --> API : [Assignment objects]
+deactivate CRUD
+
+API -> API : Compute is_overdue\nfor each assignment
+API --> Browser : 200 OK\nHTML page with filtered list
+deactivate API
+
+Browser -> Browser : Compute relative dates\n(due-soon indicators)\nclient-side
+Browser --> Student : Filtered assignment list\nwith due-soon hints
+deactivate Browser
+
 @enduml

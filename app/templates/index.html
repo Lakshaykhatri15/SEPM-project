@@ -2,56 +2,87 @@
 {% block title %}All Assignments{% endblock %}
 {% block content %}
 <div class="page-header">
-    <h1>Assignments</h1>
-    <p class="count">{{ assignments | length }} assignment{{ 's' if assignments | length != 1 else '' }}{% if current_filter != 'All' %} ({{ current_filter }}){% endif %}</p>
+    <div class="page-header-left">
+        <h1>Assignments</h1>
+        <p class="count">{{ assignments | length }} assignment{{ 's' if assignments | length != 1 else '' }}{% if current_filter != 'All' %} ({{ current_filter }}){% endif %}</p>
+    </div>
 </div>
 
-<nav class="filters" aria-label="Filter assignments">
-    <a href="/" class="btn {% if current_filter == 'All' %}btn-active{% endif %}" aria-current="{{ 'page' if current_filter == 'All' else 'false' }}">All</a>
-    <a href="/?status=Pending" class="btn {% if current_filter == 'Pending' %}btn-active{% endif %}" aria-current="{{ 'page' if current_filter == 'Pending' else 'false' }}">Pending</a>
-    <a href="/?status=Completed" class="btn {% if current_filter == 'Completed' %}btn-active{% endif %}" aria-current="{{ 'page' if current_filter == 'Completed' else 'false' }}">Completed</a>
-</nav>
+<div class="toolbar">
+    <div class="search-box">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+        <input type="search" id="search-input" placeholder="Search assignments..."
+               aria-label="Search assignments by title or subject"
+               value="{{ search_query }}">
+    </div>
+
+    <nav class="filters" aria-label="Filter by status">
+        <a href="/?{{ 'subject=' + current_subject + '&' if current_subject else '' }}{{ 'search=' + search_query + '&' if search_query else '' }}sort={{ current_sort }}&dir={{ current_dir }}"
+           class="btn {% if current_filter == 'All' %}btn-active{% endif %}"
+           aria-current="{{ 'page' if current_filter == 'All' else 'false' }}">All</a>
+        <a href="/?status=Pending{{ '&subject=' + current_subject if current_subject else '' }}{{ '&search=' + search_query if search_query else '' }}&sort={{ current_sort }}&dir={{ current_dir }}"
+           class="btn {% if current_filter == 'Pending' %}btn-active{% endif %}"
+           aria-current="{{ 'page' if current_filter == 'Pending' else 'false' }}">Pending</a>
+        <a href="/?status=Completed{{ '&subject=' + current_subject if current_subject else '' }}{{ '&search=' + search_query if search_query else '' }}&sort={{ current_sort }}&dir={{ current_dir }}"
+           class="btn {% if current_filter == 'Completed' %}btn-active{% endif %}"
+           aria-current="{{ 'page' if current_filter == 'Completed' else 'false' }}">Completed</a>
+    </nav>
+
+    {% if subjects %}
+    <select class="subject-select" id="subject-filter" aria-label="Filter by subject">
+        <option value="">All Subjects</option>
+        {% for s in subjects %}
+        <option value="{{ s }}" {% if current_subject == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+    </select>
+    {% endif %}
+</div>
 
 {% if assignments %}
 <div class="table-wrap" role="region" aria-label="Assignment list" tabindex="0">
     <table>
         <thead>
             <tr>
-                <th scope="col">Title</th>
-                <th scope="col">Subject</th>
-                <th scope="col">Due Date</th>
-                <th scope="col">Status</th>
+                <th scope="col" class="sortable {% if current_sort == 'title' %}sorted{% endif %}"
+                    data-sort="title">Title <span class="sort-arrow">{% if current_sort == 'title' %}{{ '&#9650;' if current_dir == 'asc' else '&#9660;' }}{% else %}&#8597;{% endif %}</span></th>
+                <th scope="col" class="sortable {% if current_sort == 'subject' %}sorted{% endif %}"
+                    data-sort="subject">Subject <span class="sort-arrow">{% if current_sort == 'subject' %}{{ '&#9650;' if current_dir == 'asc' else '&#9660;' }}{% else %}&#8597;{% endif %}</span></th>
+                <th scope="col" class="sortable {% if current_sort == 'due_date' %}sorted{% endif %}"
+                    data-sort="due_date">Due Date <span class="sort-arrow">{% if current_sort == 'due_date' %}{{ '&#9650;' if current_dir == 'asc' else '&#9660;' }}{% else %}&#8597;{% endif %}</span></th>
+                <th scope="col" class="sortable {% if current_sort == 'status' %}sorted{% endif %}"
+                    data-sort="status">Status <span class="sort-arrow">{% if current_sort == 'status' %}{{ '&#9650;' if current_dir == 'asc' else '&#9660;' }}{% else %}&#8597;{% endif %}</span></th>
                 <th scope="col">Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for a in assignments %}
             <tr class="{% if a.is_overdue %}overdue{% elif a.status == 'Completed' %}completed{% endif %}">
-                <td>
+                <td data-label="Title">
                     <span class="assignment-title">{{ a.title }}</span>
                     {% if a.description %}
                     <span class="assignment-desc">{{ a.description }}</span>
                     {% endif %}
                 </td>
-                <td>{{ a.subject }}</td>
-                <td>
-                    <span class="date-cell">{{ a.due_date }}</span>
+                <td data-label="Subject">{{ a.subject }}</td>
+                <td data-label="Due Date">
+                    <span class="date-cell" data-date="{{ a.due_date }}">{{ a.due_date }}</span>
                     {% if a.is_overdue %}
                     <span class="badge-overdue" role="status" aria-label="This assignment is overdue">OVERDUE</span>
                     {% endif %}
+                    <span class="date-relative" data-due="{{ a.due_date }}" data-status="{{ a.status }}"></span>
                 </td>
-                <td>
+                <td data-label="Status">
                     <span class="status-badge status-{{ a.status | lower }}">{{ a.status }}</span>
                 </td>
-                <td class="actions">
+                <td data-label="Actions" class="actions">
                     <button class="btn btn-sm btn-toggle"
-                            onclick="toggleStatus({{ a.id }})"
+                            data-action="toggle" data-id="{{ a.id }}"
                             aria-label="{{ 'Mark as completed' if a.status == 'Pending' else 'Reopen assignment' }}: {{ a.title }}">
                         {% if a.status == 'Pending' %}&#10003; Complete{% else %}&#8634; Reopen{% endif %}
                     </button>
                     <a href="/edit/{{ a.id }}" class="btn btn-sm" aria-label="Edit: {{ a.title }}">Edit</a>
                     <button class="btn btn-sm btn-danger"
-                            onclick="deleteAssignment({{ a.id }}, '{{ a.title | replace("'", "\\'") }}')"
+                            data-action="delete" data-id="{{ a.id }}" data-title="{{ a.title }}"
                             aria-label="Delete: {{ a.title }}">Delete</button>
                 </td>
             </tr>
@@ -61,9 +92,20 @@
 </div>
 {% else %}
 <div class="empty-state">
-    <p class="empty-icon">&#128203;</p>
-    <p class="empty-text">No assignments found.</p>
+    <p class="empty-icon" aria-hidden="true">&#128203;</p>
+    <p class="empty-text">
+        {% if search_query or current_subject or current_filter != 'All' %}
+            No assignments match your filters.
+        {% else %}
+            No assignments yet.
+        {% endif %}
+    </p>
     <a href="/new" class="btn btn-primary">Create your first assignment</a>
 </div>
 {% endif %}
+
+<script>
+    const CURRENT_SORT = "{{ current_sort }}";
+    const CURRENT_DIR = "{{ current_dir }}";
+</script>
 {% endblock %}

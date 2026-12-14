@@ -11,7 +11,7 @@ The Level 0 diagram shows TaskTrack as a single process interacting with one ext
 - **Data Flows:**
   - *Assignment Data* (Student → System): title, subject, due_date, description, status
   - *Assignment List* (System → Student): assignments with status and overdue indicators
-  - *Filter / Delete Request* (Student → System): status filter or assignment id
+  - *Filter / Delete Request* (Student → System): status filter, search query, subject filter, sort parameters, or assignment id
   - *Confirmation / Error Message* (System → Student): operation result or validation error
 
 The context diagram establishes the system boundary: everything inside Process 0 is within scope; the Student is the only external actor.
@@ -27,8 +27,8 @@ Level 1 decomposes Process 0 into three major processes and one data store:
 | Process | Name | Responsibility |
 |---|---|---|
 | 1.0 | Manage Assignment | Create, edit, delete assignments and change status |
-| 2.0 | Display Assignments | Retrieve and format the assignment list with overdue indicators, applying optional status filter |
-| 3.0 | Validate Input | Check required fields, data types, field lengths, date format, and status values before passing data to Manage Assignment |
+| 2.0 | Display Assignments | Retrieve and format the assignment list with overdue and due-soon indicators, applying optional status filter, search query, subject filter, and sort parameters |
+| 3.0 | Validate Input | Check required fields, data types, field lengths, date format, distant-past date rejection, and status values before passing data to Manage Assignment |
 
 | Data Store | Name | Description |
 |---|---|---|
@@ -37,7 +37,7 @@ Level 1 decomposes Process 0 into three major processes and one data store:
 **Key data flows:**
 - Student submits Assignment Data → 3.0 Validate Input → if valid → 1.0 Manage Assignment → D1
 - Student submits Delete/Status Request → 1.0 Manage Assignment → D1
-- Student submits Filter Request → 2.0 Display Assignments → reads from D1 → returns Assignment List
+- Student submits Filter / Search / Sort Request → 2.0 Display Assignments → reads from D1 → returns Assignment List
 - 3.0 Validate Input → returns Validation Error to Student if input is invalid
 
 **Balancing:** All inputs and outputs from Level 0 are preserved. The Student external entity connects to all three processes. D1 is the single data store shared between Manage Assignment and Display Assignments.

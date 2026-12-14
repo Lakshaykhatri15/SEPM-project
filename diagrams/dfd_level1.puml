@@ -37,6 +37,9 @@ manage --> student : Confirmation Message
 
 ' Student to Display
 student --> display : Filter Request\n(status filter)
+student --> display : Search Request\n(search query)
+student --> display : Subject Filter\n(subject name)
+student --> display : Sort Request\n(column, direction)
 
 ' Display from DB
 db --> display : Assignment Records

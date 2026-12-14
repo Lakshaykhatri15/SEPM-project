@@ -54,9 +54,9 @@ Completed --> Pending : Toggle Status\n(PATCH /assignments/{id}/status\nor PUT w
 | Pending | Completed | Student clicks "Complete" or sends status change | `PATCH /assignments/{id}/status` or `PUT /assignments/{id}` with `status: "Completed"` |
 | Completed | Pending | Student clicks "Reopen" or sends status change | `PATCH /assignments/{id}/status` or `PUT /assignments/{id}` with `status: "Pending"` |
 
-## Overdue Is NOT a Status
+## Overdue and Due-Soon Are NOT Statuses
 
-**Overdue is a computed display property, not a state.** It is never stored in the database.
+**Overdue and due-soon are computed display properties, not states.** Neither is stored in the database.
 
 The overdue rule:
 
@@ -82,3 +82,22 @@ is_overdue = (due_date < today) AND (status ≠ "Completed")
 3. **Editing the due date** to a future date on a Pending assignment immediately clears the overdue indicator — `due_date < today` is no longer true.
 
 4. **Overdue is recomputed on every request** — it is calculated in `crud.is_overdue()` and included in the API response and HTML display. No background process or scheduler is needed.
+
+## Due-Soon Indicator
+
+**Due-soon is also a computed display property**, calculated client-side in JavaScript. It applies when:
+
+```
+due_date is within 3 days from today AND status = "Pending"
+```
+
+It is displayed as a relative date hint below the due date (e.g. "Due today", "Due tomorrow", "Due in 2 days"). Like overdue, it is never stored in the database and does not affect the assignment's status.
+
+| Condition | Display |
+|---|---|
+| due_date is today, status is Pending | "Due today" (warning colour) |
+| due_date is tomorrow, status is Pending | "Due tomorrow" (warning colour) |
+| due_date is in 2–3 days, status is Pending | "Due in N days" (warning colour) |
+| due_date is in 4–7 days, status is Pending | "Due in N days" (muted) |
+| due_date is in the past, status is Pending | "N days overdue" (danger colour) |
+| status is Completed | No relative date shown |

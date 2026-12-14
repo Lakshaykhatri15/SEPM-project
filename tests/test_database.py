@@ -15,7 +15,6 @@ from app.crud import (
 )
 from app.schemas import AssignmentCreate, AssignmentUpdate
 
-
 # --- Schema validation tests ---
 
 
@@ -43,19 +42,19 @@ class TestSchemas:
         assert data.description is None
 
     def test_create_schema_rejects_empty_title(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             AssignmentCreate(title="", subject="Math", due_date=date(2026, 12, 20))
 
     def test_create_schema_rejects_whitespace_only_title(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             AssignmentCreate(title="   ", subject="Math", due_date=date(2026, 12, 20))
 
     def test_create_schema_rejects_missing_due_date(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             AssignmentCreate(title="HW", subject="Math", due_date=None)
 
     def test_create_schema_rejects_invalid_date(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             AssignmentCreate(title="HW", subject="Math", due_date="not-a-date")
 
     def test_update_schema_valid_status(self):
@@ -63,17 +62,17 @@ class TestSchemas:
         assert data.status == "Completed"
 
     def test_update_schema_rejects_invalid_status(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             AssignmentUpdate(status="InProgress")
 
     def test_create_schema_rejects_title_over_200_chars(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             AssignmentCreate(
                 title="A" * 201, subject="Math", due_date=date(2026, 12, 20)
             )
 
     def test_create_schema_rejects_subject_over_100_chars(self):
-        with pytest.raises(Exception):
+        with pytest.raises(ValueError):
             AssignmentCreate(
                 title="HW", subject="M" * 101, due_date=date(2026, 12, 20)
             )
@@ -133,7 +132,7 @@ class TestCRUD:
         assert assignments[0].due_date <= assignments[1].due_date
 
     def test_filter_by_pending(self, db_session):
-        a1 = create_assignment(
+        create_assignment(
             db_session,
             AssignmentCreate(title="A1", subject="S1", due_date=date(2026, 12, 15)),
         )

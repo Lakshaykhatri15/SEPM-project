@@ -257,10 +257,12 @@ class TestToggleStatusEndpoint:
         assert res.status_code == 404
 
     def test_toggle_updates_is_overdue(self, client):
+        from datetime import date, timedelta
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
         data = {
             "title": "Late",
             "subject": "Math",
-            "due_date": "2020-01-01",
+            "due_date": yesterday,
         }
         r = client.post("/assignments", json=data)
         aid = r.json()["id"]
